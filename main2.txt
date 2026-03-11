@@ -1,0 +1,74 @@
+void loop() {
+
+  air_quality();
+}
+
+void air_quality(){
+
+  int ppm = analogRead(aqsensor); //read MQ135 analog outputs at A0 and store it in ppm
+
+  Serial.print("Air Quality: ");  //print message in serail monitor
+  Serial.println(ppm);            //print value of ppm in serial monitor
+  
+
+  lcd.setCursor(0,0);             // set cursor of lcd to 1st row and 1st column
+  lcd.print("Air Quality:");      // print message on lcd
+  lcd.print(ppm);                 // print value of MQ135
+  
+
+  if (ppm > threshold)            // check is ppm is greater than threshold or not
+    {
+      lcd.setCursor(1,1);         //jump here if ppm is greater than threshold
+      lcd.print("Bad Air");
+      Serial.println("Bad Air");     
+      tone(led,1000,200);         //blink led with turn on time 1000mS, turn off time 200mS
+      digitalWrite(buz,HIGH);     //Turn ON Buzzer
+      delay(100);
+      digitalWrite(buz,LOW);
+    }
+  else
+    {
+      digitalWrite(led,LOW);   //jump here if ppm is not greater than threshold and turn off LED
+      digitalWrite(buz,LOW);   //Turn off Buzzer
+      lcd.setCursor(1,1);
+      lcd.print ("Good Air");
+      Serial.println("Good Air");
+    }  
+  delay (1000);
+
+}
+
+void temp_hum(){
+
+  delay(1000); // Wait a few seconds between measurements
+   float h = dht.readHumidity();
+   // Reading temperature or humidity takes about 250 milliseconds!
+   float t = dht.readTemperature();
+   // Read temperature as Celsius (the default)
+   float f = dht.readTemperature(true);
+   // Read temperature as Fahrenheit (isFahrenheit = true)
+   // Check if any reads failed and exit early (to try again).
+   if (isnan(h) || isnan(t) || isnan(f)) {
+      Serial.println("Failed to read from DHT sensor!");
+      return;
+   }
+   
+   // Compute heat index in Fahrenheit (the default)
+   float hif = dht.computeHeatIndex(f, h);
+   // Compute heat index in Celsius (isFahreheit = false)
+   float hic = dht.computeHeatIndex(t, h, false);
+   Serial.print ("Humidity: ");
+   Serial.print (h);
+   Serial.print (" %\t");
+   Serial.print ("Temperature: ");
+   Serial.print (t);
+   Serial.print (" *C ");
+   Serial.print (f);
+   Serial.print (" *F\t");
+   Serial.print ("Heat index: ");
+   Serial.print (hic);
+   Serial.print (" *C ");
+   Serial.print (hif);
+   Serial.println (" *F");
+}
+}
